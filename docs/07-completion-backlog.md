@@ -42,14 +42,29 @@ Start the site, share a local URL and numbered steps with expected visible resul
 and record the user's acceptance or issues before moving on. Identify preview data
 and unavailable integrations. Keep automated checks separate from user acceptance.
 
+Repeat this checklist after each task and at group exit. Record pass, fail or unverified with the route and reproduction steps.
+
+- [ ] Inspect Console after reload and interaction. Explain expected messages and investigate unexpected exceptions or warnings.
+- [ ] Inspect Network for URLs, status codes, duplicate calls and failed resources. Distinguish browser requests from server rendering and preview data.
+- [ ] Verify normal and failure/retry behavior on the active route. Confirm no unexpected errors or redirects.
+- [ ] For UI changes check desktop and mobile, Arabic RTL and English LTR, including overflow and controls.
+
 Environment follow-up (2026-12-15): frontend npm scripts now use pinned Node 24.24.0 and sequential Vitest files. With both servers running, npm.cmd test -- --watch=false passed 25/25 without NODE_OPTIONS. Local /products, /api/categories and /api/offers/banner returned HTTP 200.
 
 #### STAB-FE-01 manual acceptance — pending user review
+
+Guest session check (2026-12-15): browser initialization calls restoreSession. GET /api/auth/me is guarded by JwtAuthGuard and expects the access_token cookie. Cookie-free local checks returned 401 twice while categories and offers/banner returned 200. The client clears session state and resolves false without redirecting public pages. This is expected for guests only. Focused auth and API tests passed 5/5. A live authenticated admin session remains unverified. Angular development and hydration info (zero skipped components) require no action.
 
 1. Open /products in development. Confirm the preview notice and seven sample cards.
 2. Open a product and return to the catalog. Confirm the list remains available.
 3. No category request, search or filter controls are expected on the active BrandPagesComponent route (small-catalog decision). Category failure and retry tests use the inactive ProductsPageComponent via a test router. The earlier offline retry markup check is not evidence of a retry control on the live route.
 4. With preview disabled, block */offers/banner* and navigate within the app. Verify navigation still works and the banner is hidden when the request fails. Restore networking and preview after the check.
+
+#### PrimeUI licensing decision — open, review before further UI work
+
+The user requires a zero-cost path for delivery and maintenance. PrimeNG 22.1.0 and PrimeIcons 8.0.0 both require a valid key per their installed LICENSE.md files. The observed warning is unresolved. No key registered or purchase authorized. Do not bypass license checks.
+[Community terms](https://primeui.dev/licenses/community) allow eligible client projects with annual eligibility renewal. Eligibility and the future maintenance team are unconfirmed. [Source handoff terms](https://primeui.dev/licenses/oem) specify separate commercial licensing when client developers continue development.
+Recommended path: evaluate [Angular Material/CDK](https://github.com/angular/components/blob/main/LICENSE) and [Lucide](https://lucide.dev/license) with required notices. Inventory: 16 files import PrimeNG, including admin screens. Check icon usage separately. Pilot one representative admin form before migrating, then verify no remaining restricted dependencies. PrimeNG 21.1.9 targets Angular 21, so a direct downgrade is unsuitable for this Angular 22 app. No migration performed.
 
 ## 2. Baseline: evidence, not completion percentages
 
@@ -203,9 +218,11 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
   - [x] Browser requests and SSR use an appropriate, reachable endpoint with credentials where required.
   - [x] Banner failure hides the optional banner without an uncaught exception; category failure has a defined recovery state.
   - [x] API-unavailable behavior is verified rather than hidden by a successful-path-only check.
-- **Verification:** 2026-12-15, implementation `0011446`. See [API configuration](../frontend/API-CONFIG.md). On Node 26 the default baseline failed 15 tests due to localStorage. With NODE_OPTIONS=--no-experimental-webstorage the baseline passed 22/22 and the final suite passed 25/25, including banner 503, category network failure and retry with preserved filters, and scoped SSR cookie forwarding. Application TypeScript and Git whitespace checks passed. Production build with an unavailable API prerendered five routes, including products with retry and no banner. Initial bundle (619.83 kB) and order form styles (5.12 kB) still trigger warnings. A local stub on a custom SSR base served product and banner data (HTTP 200 page, no public cookie forwarding). The actual backend was offline. Live proxy, browser session integration and deployment remain unverified.
+- **Verification:** 2026-12-15, implementation `0011446`. See [API configuration](../frontend/API-CONFIG.md). On Node 26 the default baseline failed 15 tests due to localStorage. With NODE_OPTIONS=--no-experimental-webstorage the baseline passed 22/22 and the final suite passed 25/25, including banner 503, category network failure and retry with preserved filters, and scoped SSR cookie forwarding. Application TypeScript and Git whitespace checks passed. Production build with an unavailable API prerendered five routes, including products without a banner (retry UI verified only in the inactive component test). Initial bundle (619.83 kB) and order form styles (5.12 kB) still trigger warnings. A local stub on a custom SSR base served product and banner data (HTTP 200 page, no public cookie forwarding). The actual backend was offline. Live proxy, browser session integration and deployment remain unverified.
 
 ### STAB-FE-02 — Define rendering and data freshness behavior
+
+- [ ] Review whether public startup needs session restoration. Preserve server validation before protected navigation, avoid redirect loops and never suppress unexpected 401s.
 
 - **Status:** TODO
 - **Reference:** EP-01-02, EP-03-05, EP-03-06, EP-06-02, EP-08-01.
@@ -223,6 +240,8 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
 - **Verification:** Pending.
 
 ### STAB-FE-03 — Restore a passing production build and meaningful baseline tests
+
+- [ ] Investigate NG0913 on /products for /brand/product-1.svg. Prioritize the measured above-fold LCP image, retain lazy loading below the fold and recheck Console and the waterfall on mobile and desktop.
 
 - **Status:** TODO
 - **Reference:** EP-01-02; audit: bundle budget and stale scaffold test.
@@ -343,6 +362,8 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
 - **Verification:** Pending user selection.
 
 ### UI-BASE-01 — Implement shared design foundations
+
+- [ ] Address PrimeUI dependencies before adding more controls. See the licensing decision below. Preserve admin forms, tables, dialogs, focus behavior, icons and RTL.
 
 - **Status:** TODO
 - **Reference:** EP-01-02; approved DESIGN-02 artifact.
@@ -496,6 +517,8 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
 
 ### QA-REL-01 — Verify complete business journeys
 
+- [ ] Verify guest /auth/me 401 without public redirect, valid session 200 after reload and expired protected session returning to login. Investigate any valid-session 401.
+
 - **Status:** TODO
 - **Reference:** Original functional AC for authentication, catalog, offers, orders, and contact.
 - **Objective:** Establish evidence that integrated features work together.
@@ -512,6 +535,8 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
 - **Verification:** Pending.
 
 ### QA-REL-02 — Verify visual quality, accessibility, RTL, and SSR
+
+- [ ] Recheck product LCP, hydration and unexpected console/network errors with preview off on desktop and mobile.
 
 - **Status:** TODO
 - **Reference:** Original mobile-first, bilingual, and SSR requirements.
@@ -546,6 +571,8 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
 - **Verification:** Pending.
 
 ### REL-02 — Resolve documentation discrepancies and record release readiness
+
+- [ ] Verify locked dependencies, bundled icons and third-party notices for zero-cost client handoff. Resolve the PrimeUI license warning before release and document maintenance rights.
 
 - **Status:** TODO
 - **Reference:** Audit: outdated README, single/multiple category discrepancy, model-count wording, tracked cookie file, and original AC coverage.
