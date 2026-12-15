@@ -36,6 +36,22 @@ Keep tracking lightweight: update status and add a short verification note with 
 5. Run focused checks and the group's exit checks. Record results, actual branch, and commit references here.
 6. Review the group before integration. Do not start dependent work against changes that have not been integrated or explicitly selected as its base.
 
+### Manual acceptance after every task and group
+
+Start the site, share a local URL and numbered steps with expected visible results,
+and record the user's acceptance or issues before moving on. Identify preview data
+and unavailable integrations. Keep automated checks separate from user acceptance.
+
+Environment follow-up (2026-12-15): frontend npm scripts now use pinned Node 24.24.0 and sequential Vitest files. With both servers running, npm.cmd test -- --watch=false passed 25/25 without NODE_OPTIONS. Local /products, /api/categories and /api/offers/banner returned HTTP 200.
+
+#### STAB-FE-01 manual acceptance — pending user review
+
+1. Open /products in development. Confirm sample products and the preview notice.
+2. Block */categories* in browser DevTools and reload. Confirm products remain usable and retry appears.
+3. Unblock the request and retry with a healthy API. Confirm the error clears without losing filters.
+4. With preview disabled, block */offers/banner* and reload. The banner disappears while navigation works.
+   Restore networking and preview after the check.
+
 ## 2. Baseline: evidence, not completion percentages
 
 | Area | Baseline evidence |

@@ -39,8 +39,10 @@ stale chips and shows a retry button without resetting the product query.
 
 ## Verification
 
-On Node 26 set $env:NODE_OPTIONS = '--no-experimental-webstorage' in the
-test shell so jsdom provides localStorage. Run npm.cmd test -- --watch=false.
+Run npm.cmd ci in frontend/ on a fresh checkout. The npm scripts use the pinned
+Node 24.24.0 development dependency even when the Windows host runs Node 26.
+Check with node_modules\\.bin\\node.cmd -v on Windows. Run npm.cmd test -- --watch=false
+without a NODE_OPTIONS override. Use npm.cmd start for http://localhost:4200.
 For an offline check build with SSR_API_BASE pointing at an unavailable local
 endpoint. Inspect dist/frontend/browser/products/index.html for the retry
 control and absence of banner markup. Rebuild with the correct base before release.
