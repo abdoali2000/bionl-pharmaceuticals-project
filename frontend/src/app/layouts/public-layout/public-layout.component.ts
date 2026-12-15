@@ -5,7 +5,7 @@ import { CartDrawerComponent } from '../../shared/components/cart-drawer/cart-dr
 import { CartService } from '../../core/services/cart.service';
 import { LanguageService } from '../../core/services/language.service';
 import { TopBannerComponent } from '../../shared/components/top-banner/top-banner.component';
-import { CATALOG_PREVIEW } from '../../features/brand/catalog-preview';
+import { PREVIEW } from '../../api.config';
 import { AmbientBackgroundComponent } from '../../features/brand/ambient-background.component';
 @Component({
   selector: 'app-public-layout',
@@ -133,7 +133,7 @@ import { AmbientBackgroundComponent } from '../../features/brand/ambient-backgro
 export class PublicLayoutComponent {
   readonly lang = inject(LanguageService);
   readonly cart = inject(CartService);
-  readonly preview = CATALOG_PREVIEW;
+  readonly preview = inject(PREVIEW);
   readonly year = new Date().getFullYear();
   readonly menuOpen = signal(false);
   @ViewChild(CartDrawerComponent) cartDrawer!: CartDrawerComponent;

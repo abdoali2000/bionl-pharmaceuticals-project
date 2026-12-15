@@ -1,4 +1,5 @@
-import { Injectable, inject } from '@angular/core';
+import { API_BASE } from '../../api.config';
+import { Injectable, inject, REQUEST } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of, throwError } from 'rxjs';
 import { CatalogPreviewService } from '../../features/brand/catalog-preview';
@@ -9,7 +10,17 @@ import { CatalogPreviewService } from '../../features/brand/catalog-preview';
 export class ApiService {
   private http = inject(HttpClient);
   private preview = inject(CatalogPreviewService);
-  private baseUrl = 'http://localhost:3000/api'; // Replace with environment var in real app
+  private readonly baseUrl = inject(API_BASE);
+  private readonly request = inject(REQUEST, { optional: true });
+
+  private readOptions(endpoint: string) {
+    const session = this.request?.headers.get('cookie')?.split(';')
+      .map(value => value.trim()).find(value => value.startsWith('access_token='));
+    if (session && (endpoint === '/auth/me' || endpoint.startsWith('/admin/'))) {
+      return { withCredentials: true, headers: { Cookie: session }, transferCache: false };
+    }
+    return { withCredentials: true };
+  }
 
   get<T>(
     endpoint: string,
@@ -21,7 +32,7 @@ export class ApiService {
     if (sample !== undefined) return of(sample as T);
     if (this.preview.enabled && endpoint.startsWith('/products/'))
       return throwError(() => ({ status: 404, error: { message: 'Product not found' } }));
-    return this.http.get<T>(`${this.baseUrl}${endpoint}`, { params, withCredentials: true });
+    return this.http.get<T>(`${this.baseUrl}${endpoint}`, { params, ...this.readOptions(endpoint) });
   }
 
   post<T>(endpoint: string, body: any): Observable<T> {

@@ -78,6 +78,21 @@ describe('ProductsPageComponent category filtering', () => {
     harness.detectChanges();
   }
 
+  it('keeps filtered products and restores categories on retry after a network failure', async () => {
+    const page = await harness.navigateByUrl('/products?category=derma', ProductsPageComponent);
+    page.productsService.categories.set(categories);
+    http.expectOne(req => req.url.endsWith('/categories')).error(new ProgressEvent('error'));
+    flushProducts('derma');
+    expect(page.productsService.categories()).toEqual([]);
+    expect(page.productsService.loadingCategories()).toBe(false);
+    expect(harness.routeNativeElement!.textContent).toContain('Derma Cream');
+    harness.routeNativeElement!.querySelector<HTMLButtonElement>('[role="status"] button')!.click();
+    flushCategories();
+    harness.detectChanges();
+    expect(categoryChip('Derma')).toBeTruthy();
+    expect(router.url).toBe('/products?category=derma');
+  });
+
   function categoryChip(label: string): HTMLButtonElement {
     const chips = Array.from(
       harness.routeNativeElement!.querySelectorAll<HTMLButtonElement>('.category-chips .chip'),

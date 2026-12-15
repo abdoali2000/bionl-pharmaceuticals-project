@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { Observable, tap, catchError, EMPTY, finalize } from 'rxjs';
 import { HttpParams } from '@angular/common/http';
 import { ApiService } from '../../core/services/api.service';
 
@@ -68,19 +68,21 @@ export class ProductsService {
   readonly categories = signal<PublicCategory[]>([]);
   readonly total = signal<number>(0);
   readonly loadingProducts = signal(false);
+  readonly categoriesFailed = signal(false);
   readonly loadingCategories = signal(false);
 
   /** GET /categories — public, used to populate the filter chip list. */
   loadCategories(): Observable<ApiResponse<PublicCategory[]>> {
     this.loadingCategories.set(true);
+    this.categoriesFailed.set(false);
     return this.api.get<ApiResponse<PublicCategory[]>>('/categories').pipe(
-      tap({
-        next: res => {
-          this.categories.set(res.data ?? []);
-          this.loadingCategories.set(false);
-        },
-        error: () => this.loadingCategories.set(false)
-      })
+      tap(res => this.categories.set(res.data ?? [])),
+      catchError(() => {
+        this.categories.set([]);
+        this.categoriesFailed.set(true);
+        return EMPTY;
+      }),
+      finalize(() => this.loadingCategories.set(false)),
     );
   }
 
