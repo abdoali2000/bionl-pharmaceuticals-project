@@ -175,20 +175,20 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
 
 ### STAB-FE-01 — Configure API endpoints and recover from noncritical failures
 
-- **Status:** TODO
+- **Status:** DONE
 - **Reference:** EP-01-02, EP-06-02.
 - **Objective:** Remove deployment dependence on a hardcoded localhost URL and stop noncritical banner errors from escaping.
 - **Scope:** Environment/runtime configuration appropriate to browser and SSR requests; banner and category-loading error handling. Document the selected configuration.
 - **Out of scope:** Live deployment and exposing private server configuration to browser bundles.
 - **Dependencies:** G02 reviewed.
-- **Branch:** G03.
+- **Branch:** `fix/stabilize-frontend-build` (G03).
 - **Suggested commit:** `fix(frontend): configure API endpoints and recover from loading errors`
 - **Acceptance criteria:**
-  - [ ] Local and production API addresses are configurable without editing the service implementation.
-  - [ ] Browser requests and SSR use an appropriate, reachable endpoint with credentials where required.
-  - [ ] Banner failure hides the optional banner without an uncaught exception; category failure has a defined recovery state.
-  - [ ] API-unavailable behavior is verified rather than hidden by a successful-path-only check.
-- **Verification:** Pending.
+  - [x] Local and production API addresses are configurable without editing the service implementation.
+  - [x] Browser requests and SSR use an appropriate, reachable endpoint with credentials where required.
+  - [x] Banner failure hides the optional banner without an uncaught exception; category failure has a defined recovery state.
+  - [x] API-unavailable behavior is verified rather than hidden by a successful-path-only check.
+- **Verification:** 2026-12-15, implementation `0011446`. See [API configuration](../frontend/API-CONFIG.md). On Node 26 the default baseline failed 15 tests due to localStorage. With NODE_OPTIONS=--no-experimental-webstorage the baseline passed 22/22 and the final suite passed 25/25, including banner 503, category network failure and retry with preserved filters, and scoped SSR cookie forwarding. Application TypeScript and Git whitespace checks passed. Production build with an unavailable API prerendered five routes, including products with retry and no banner. Initial bundle (619.83 kB) and order form styles (5.12 kB) still trigger warnings. A local stub on a custom SSR base served product and banner data (HTTP 200 page, no public cookie forwarding). The actual backend was offline. Live proxy, browser session integration and deployment remain unverified.
 
 ### STAB-FE-02 — Define rendering and data freshness behavior
 
@@ -568,6 +568,6 @@ G01 implementation completion is separate from push, review, and integration. It
 | FIX-AUTH-01 | `b69073a` | Login throttling is enforced on the login route and regression-tested. |
 | FIX-AUTH-02 | `5434a7a` | Admin session state is validated by the server-held HttpOnly cookie. |
 
-The proposed next group is **G03 / STAB-FE-01 to STAB-FE-03** on `fix/stabilize-frontend-build`. It should begin from the updated `main` after G02 is reviewed and merged.
+G02 merged in PR #19. **G03 is in progress (1/3)** on `fix/stabilize-frontend-build` from `0990d70`. Review STAB-FE-01 before starting STAB-FE-02.
 
 The user's authorization in Section 1 covers necessary file changes for tasks in this completion plan without repeated file-by-file permission requests. Design selection, publication, and work outside the plan remain explicit user decisions.
