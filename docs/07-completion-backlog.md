@@ -46,11 +46,10 @@ Environment follow-up (2026-12-15): frontend npm scripts now use pinned Node 24.
 
 #### STAB-FE-01 manual acceptance — pending user review
 
-1. Open /products in development. Confirm sample products and the preview notice.
-2. Block */categories* in browser DevTools and reload. Confirm products remain usable and retry appears.
-3. Unblock the request and retry with a healthy API. Confirm the error clears without losing filters.
-4. With preview disabled, block */offers/banner* and reload. The banner disappears while navigation works.
-   Restore networking and preview after the check.
+1. Open /products in development. Confirm the preview notice and seven sample cards.
+2. Open a product and return to the catalog. Confirm the list remains available.
+3. No category request, search or filter controls are expected on the active BrandPagesComponent route (small-catalog decision). Category failure and retry tests use the inactive ProductsPageComponent via a test router. The earlier offline retry markup check is not evidence of a retry control on the live route.
+4. With preview disabled, block */offers/banner* and navigate within the app. Verify navigation still works and the banner is hidden when the request fails. Restore networking and preview after the check.
 
 ## 2. Baseline: evidence, not completion percentages
 
