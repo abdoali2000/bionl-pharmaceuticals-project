@@ -223,11 +223,11 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
 
 ### STAB-FE-02 — Define rendering and data freshness behavior
 
-Review (2026-12-16): home, products and offers fetch changing data. About and contact also include the shared banner. All five currently prerender. Detail uses SSR. Admin routes render on the server and the guard permits server activation. Test a single production build against mutable fixtures with preview off, compare raw HTML and hydrated requests, check API outages, and verify admin isolation across two sessions and a guest. No implementation yet.
+Review (2026-12-16): home, products and offers fetch changing data. About and contact also include the shared banner. All five currently prerender. Detail uses SSR. Admin routes render on the server and the guard permits server activation. Test a single production build against mutable fixtures with preview off, compare raw HTML and hydrated requests, check API outages, and verify admin isolation across two sessions and a guest. Implemented below.
 
-- [ ] Review whether public startup needs session restoration. Preserve server validation before protected navigation, avoid redirect loops and never suppress unexpected 401s.
+- [x] Review whether public startup needs session restoration. Preserve server validation before protected navigation, avoid redirect loops and never suppress unexpected 401s.
 
-- **Status:** TODO
+- **Status:** DONE
 - **Reference:** EP-01-02, EP-03-05, EP-03-06, EP-06-02, EP-08-01.
 - **Objective:** Ensure dynamic public data and server-rendered HTML follow a deliberate freshness policy.
 - **Scope:** Route rendering modes, transfer behavior, build-time API dependencies, and admin rendering boundaries. Prefer request-time SSR for changing catalog/offers unless a different update mechanism is agreed and verified.
@@ -236,11 +236,17 @@ Review (2026-12-16): home, products and offers fetch changing data. About and co
 - **Branch:** G03.
 - **Suggested commit:** `fix(ssr): define fresh data rendering for public routes`
 - **Acceptance criteria:**
-  - [ ] A newly changed product or offer appears on a fresh request according to the documented policy without an unexplained stale build snapshot.
-  - [ ] Server HTML contains public data when API data is available; failure behavior is explicit.
-  - [ ] Static generation does not silently require an undeclared running local API.
-  - [ ] Admin pages cannot share private server-rendered or cached data between requests.
-- **Verification:** Pending.
+  - [x] A newly changed product or offer appears on a fresh request according to the documented policy without an unexplained stale build snapshot.
+  - [x] Server HTML contains public data when API data is available; failure behavior is explicit.
+  - [x] Static generation does not silently require an undeclared running local API.
+  - [x] Admin pages cannot share private server-rendered or cached data between requests.
+- **Verification:** 2026-12-16, implementation `b88ffca`. See [rendering policy](../frontend/API-CONFIG.md). Production built with the API unavailable, zero static routes. PrimeUI and two size warnings remain. 27/27 unit tests passed including one-use data transfer and session expiry. [Production smoke test](../frontend/verify-ssr.mjs) verified six public routes across updated fixture prices (123 to 456) and offers without rebuilding. HTML uses no-store. No API calls during admin HTML rendering for guest and two synthetic cookies. Simulated 503 hides banner and offers retry. No real records changed. Public startup no longer restores sessions. Protected navigation validates in the browser. Real authenticated browser session and Network inspection remain manual.
+
+#### STAB-FE-02 manual review — pending
+
+- [ ] Reload public pages in preview. Check seven samples, banner, product details, no /auth/me on public startup and no hydration errors.
+- [ ] In a private window, /admin/dashboard redirects to login with returnUrl. Confirm valid login, reload, logout and protected navigation after logout.
+- [ ] With preview off in staging, verify a controlled update after reload without rebuilding and no duplicate successful public GET during hydration. Preview data cannot demonstrate this.
 
 ### STAB-FE-03 — Restore a passing production build and meaningful baseline tests
 
@@ -450,6 +456,8 @@ Start from updated main after G03 merges. Use one branch and one logical commit 
 
 ### PAGE-01 — Implement the API-driven home page
 
+- [ ] Proposed content schedule: prepare approved bilingual copy, prices, images and offers now. After G06 validate them in isolated staging with preview disabled before accepting G09–G11. Check real image proportions and text lengths. Verify the complete catalog in G14. Keep production import separate for G15 with explicit approval and a backup. Never overwrite existing data or publish samples.
+
 - **Status:** TODO
 - **Reference:** EP-08-01 and its original AC.
 - **Objective:** Replace the root placeholder with the first complete, approved public page.
@@ -533,6 +541,8 @@ Start from updated main after G03 merges. Use one branch and one logical commit 
 ## 7. Admin completion
 
 ### ADMIN-01 — Implement the admin overview
+
+- [ ] Review current dashboard, navigation and login screenshots with the user. Propose a light white/purple layout using public typography, accents and spacing. Preserve legibility, information density, RTL and contrast. Compare before/after separately from G03A parity and obtain visual approval.
 
 - **Status:** TODO
 - **Reference:** EP-08-03 and its original AC.
@@ -661,6 +671,6 @@ G01 implementation completion is separate from push, review, and integration. It
 | FIX-AUTH-01 | `b69073a` | Login throttling is enforced on the login route and regression-tested. |
 | FIX-AUTH-02 | `5434a7a` | Admin session state is validated by the server-held HttpOnly cookie. |
 
-G02 merged in PR #19. **G03 is in progress (1/3)** on `fix/stabilize-frontend-build` from `0990d70`. STAB-FE-02 reviewed on 2026-12-16, implementation pending. Finish G03 before starting G03A.
+G02 merged in PR #19. **G03 is in progress (2/3)** on `fix/stabilize-frontend-build` from `0990d70`. STAB-FE-02 implemented on 2026-12-16. Await user review before STAB-FE-03. Finish G03 before starting G03A.
 
 The user's authorization in Section 1 covers necessary file changes for tasks in this completion plan without repeated file-by-file permission requests. Design selection, publication, and work outside the plan remain explicit user decisions.
