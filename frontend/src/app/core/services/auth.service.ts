@@ -55,11 +55,7 @@ export class AuthService {
   /**
    * GET /auth/me
    * Validates the current session against the server and refreshes the
-   * signal.  Called once by the APP_INITIALIZER at startup and never again
-   * during navigation (the guard reads the signal synchronously instead).
-   *
-   * On 401 the local profile is cleared.  On transient network / 5xx errors
-   * the stored profile is kept so the user is not logged out spuriously.
+   * signal before protected navigation.
    */
   me(): Observable<ApiResponse<AdminProfile>> {
     return this.api.get<ApiResponse<AdminProfile>>('/auth/me').pipe(
@@ -85,7 +81,11 @@ export class AuthService {
     if (!isPlatformBrowser(this.platformId)) return of(false);
 
     return this.me().pipe(
-      map(() => true),
+      map(res => {
+        if (res.success && res.data) return true;
+        this.clearSession();
+        return false;
+      }),
       catchError(() => {
         this.clearSession();
         return of(false);

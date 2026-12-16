@@ -103,7 +103,7 @@ export class ProductsService {
           this.total.set(res.meta?.total ?? res.data?.length ?? 0);
           this.loadingProducts.set(false);
         },
-        error: () => this.loadingProducts.set(false)
+        error: () => { this.products.set([]); this.total.set(0); this.loadingProducts.set(false); }
       })
     );
   }

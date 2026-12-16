@@ -53,7 +53,7 @@ export class OffersService {
           this.offers.set(res.data ?? []);
           this.loading.set(false);
         },
-        error: () => this.loading.set(false),
+        error: () => { this.offers.set([]); this.loading.set(false); },
       })
     );
   }

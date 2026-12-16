@@ -1,4 +1,4 @@
-import { REQUEST } from '@angular/core';
+import { REQUEST, TransferState, makeStateKey } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -23,10 +23,26 @@ describe('API configuration without catalog samples', () => {
   it('hides the optional banner when the live request fails', () => {
     const fixture = TestBed.createComponent(TopBannerComponent);
     const req = TestBed.inject(HttpTestingController).expectOne('/api/offers/banner');
-    expect(req.request.withCredentials).toBe(true);
+    expect(req.request.credentials).toBe('omit');
     req.flush(null, { status: 503, statusText: 'Unavailable' });
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.offer-marquee')).toBeNull();
+  });
+
+  it('consumes the server snapshot once and refreshes subsequent visits', () => {
+    const state = TestBed.inject(TransferState);
+    const key = makeStateKey<number>('catalog:/products?');
+    state.set(key, 100);
+    const api = TestBed.inject(ApiService);
+    const values: number[] = [];
+    api.get<number>('/products').subscribe(value => values.push(value));
+    expect(values).toEqual([100]);
+    expect(state.hasKey(key)).toBe(false);
+    api.get<number>('/products').subscribe(value => values.push(value));
+    const req = TestBed.inject(HttpTestingController).expectOne('/api/products');
+    expect(req.request.cache).toBe('no-store');
+    req.flush(200);
+    expect(values).toEqual([100, 200]);
   });
 
   it('sends only the session cookie on protected server reads', () => {
