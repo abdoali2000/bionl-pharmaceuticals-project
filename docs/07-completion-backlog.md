@@ -51,9 +51,11 @@ Repeat this checklist after each task and at group exit. Record pass, fail or un
 
 Environment follow-up (2026-12-15): frontend npm scripts now use pinned Node 24.24.0 and sequential Vitest files. With both servers running, npm.cmd test -- --watch=false passed 25/25 without NODE_OPTIONS. Local /products, /api/categories and /api/offers/banner returned HTTP 200.
 
-#### STAB-FE-01 manual acceptance — pending user review
+#### STAB-FE-01 manual acceptance — catalog reviewed
 
-Guest session check (2026-12-15): browser initialization calls restoreSession. GET /api/auth/me is guarded by JwtAuthGuard and expects the access_token cookie. Cookie-free local checks returned 401 twice while categories and offers/banner returned 200. The client clears session state and resolves false without redirecting public pages. This is expected for guests only. Focused auth and API tests passed 5/5. A live authenticated admin session remains unverified. Angular development and hydration info (zero skipped components) require no action.
+The preview catalog was reviewed by the user. The banner outage was verified in the automated test and the production smoke test with preview disabled. Manual failure testing on the inactive category controls does not apply to the published catalog route.
+
+Historical guest session check (2026-12-15, before STAB-FE-02): browser initialization calls restoreSession. GET /api/auth/me is guarded by JwtAuthGuard and expects the access_token cookie. Cookie-free local checks returned 401 twice while categories and offers/banner returned 200. The client clears session state and resolves false without redirecting public pages. This is expected for guests only. Focused auth and API tests passed 5/5. A live authenticated admin session remains unverified. Angular development and hydration info (zero skipped components) require no action.
 
 1. Open /products in development. Confirm the preview notice and seven sample cards.
 2. Open a product and return to the catalog. Confirm the list remains available.
@@ -242,12 +244,12 @@ Review (2026-12-16): home, products and offers fetch changing data. About and co
   - [x] Admin pages cannot share private server-rendered or cached data between requests.
 - **Verification:** 2026-12-16, implementation `b88ffca`. See [rendering policy](../frontend/API-CONFIG.md). Production built with the API unavailable, zero static routes. PrimeUI and two size warnings remain. 27/27 unit tests passed including one-use data transfer and session expiry. [Production smoke test](../frontend/verify-ssr.mjs) verified six public routes across updated fixture prices (123 to 456) and offers without rebuilding. HTML uses no-store. No API calls during admin HTML rendering for guest and two synthetic cookies. Simulated 503 hides banner and offers retry. No real records changed. Public startup no longer restores sessions. Protected navigation validates in the browser. Real authenticated browser session and Network inspection remain manual.
 
-#### STAB-FE-02 manual review — login recheck pending
+#### STAB-FE-02 manual review — accepted
 
-2026-12-16: User reported a protected contact-messages 401 on the login screen. The shared layout now waits for authenticated navigation and reuses dashboard and inbox counts. All 28 tests passed, including the actual login route, a simulated session, one dashboard inbox read and badge reset. Recheck login after logout with a clean Network log.
+2026-12-16: User reported a protected contact-messages 401 on the login screen. The shared layout now waits for authenticated navigation and reuses dashboard and inbox counts. All 28 tests passed, including the actual login route, a simulated session, one dashboard inbox read and badge reset. The user confirmed the contact-messages 401 disappeared and the local checks passed.
 
-- [ ] Reload public pages in preview. Check seven samples, banner, product details, no /auth/me on public startup and no hydration errors.
-- [ ] In a private window, /admin/dashboard redirects to login with returnUrl. Confirm valid login, reload, logout and protected navigation after logout.
+- [x] Reload public pages in preview. Check seven samples, banner, product details, no /auth/me on public startup and no hydration errors.
+- [x] In a private window, /admin/dashboard redirects to login with returnUrl. Confirm valid login, reload, logout and protected navigation after logout.
 - [ ] With preview off in staging, verify a controlled update after reload without rebuilding and no duplicate successful public GET during hydration. Preview data cannot demonstrate this.
 
 ### STAB-FE-03 — Restore a passing production build and meaningful baseline tests
@@ -283,11 +285,11 @@ Browser figures are three local Chromium dev-server navigations per viewport wit
 
 Remaining warning thresholds are 500 kB initial and 4 kB component CSS. Error budgets remain 1 MB and 8 kB. Prime contributes to initial size and still shows its license warning. Remeasure at MIG-UI-06. Recheck residual checkout CSS and LCP with real images at QA-REL-02. Global font requests and bundled typography remain as measured.
 
-#### STAB-FE-03 manual review — pending
+#### STAB-FE-03 manual review — accepted
 
-- [ ] Reload /products on desktop and mobile with DevTools open. First card image loads eager/high. Other cards retain lazy loading and no NG0913 appears for the first card.
-- [ ] Add a sample product and open checkout. Check summary, field focus, validation affordances and mobile layout. Sample submission stays disabled.
-- [ ] Open /admin/dashboard directly. Confirm a signed-in dashboard or a guest redirect to login and no unexpected console errors.
+- [x] Reload /products on desktop and mobile with DevTools open. First card image loads eager/high. Other cards retain lazy loading and no NG0913 appears for the first card.
+- [x] Add a sample product and open checkout. Check summary, field focus, validation affordances and mobile layout. Sample submission stays disabled.
+- [x] Open /admin/dashboard directly. Confirm a signed-in dashboard or a guest redirect to login and no unexpected console errors.
 
 
 ### G03A — Replace PrimeUI while preserving the approved visual identity
@@ -694,6 +696,6 @@ G01 implementation completion is separate from push, review, and integration. It
 | FIX-AUTH-01 | `b69073a` | Login throttling is enforced on the login route and regression-tested. |
 | FIX-AUTH-02 | `5434a7a` | Admin session state is validated by the server-held HttpOnly cookie. |
 
-G02 merged in PR #19. **G03 implementation complete (3/3), final review pending** on `fix/stabilize-frontend-build` from `0990d70`. STAB-FE-02 implemented on 2026-12-16. User accepted STAB-FE-02 with the login error corrected. STAB-FE-03 awaits manual acceptance before final G03 review. Finish G03 before starting G03A.
+G02 merged in PR #19. **G03 verified (3/3), ready for push and PR** on `fix/stabilize-frontend-build` from `0990d70`. STAB-FE-02 implemented on 2026-12-16. User accepted STAB-FE-02 with the login error corrected. The user accepted the STAB-FE-03 manual checks. Final review confirmed the latest production build and backend build, 28 frontend tests, the production SSR smoke test and a clean branch diff. Remote main still points to the G03 base. Preview-disabled staging integration and the deployed reverse proxy remain release verification items. Finish G03 integration before starting G03A.
 
 The user's authorization in Section 1 covers necessary file changes for tasks in this completion plan without repeated file-by-file permission requests. Design selection, publication, and work outside the plan remain explicit user decisions.
