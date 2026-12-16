@@ -60,11 +60,11 @@ Guest session check (2026-12-15): browser initialization calls restoreSession. G
 3. No category request, search or filter controls are expected on the active BrandPagesComponent route (small-catalog decision). Category failure and retry tests use the inactive ProductsPageComponent via a test router. The earlier offline retry markup check is not evidence of a retry control on the live route.
 4. With preview disabled, block */offers/banner* and navigate within the app. Verify navigation still works and the banner is hidden when the request fails. Restore networking and preview after the check.
 
-#### PrimeUI licensing decision — open, review before further UI work
+#### PrimeUI licensing decision — replacement approved on 2026-12-16 for G03A
 
 The user requires a zero-cost path for delivery and maintenance. PrimeNG 22.1.0 and PrimeIcons 8.0.0 both require a valid key per their installed LICENSE.md files. The observed warning is unresolved. No key registered or purchase authorized. Do not bypass license checks.
 [Community terms](https://primeui.dev/licenses/community) allow eligible client projects with annual eligibility renewal. Eligibility and the future maintenance team are unconfirmed. [Source handoff terms](https://primeui.dev/licenses/oem) specify separate commercial licensing when client developers continue development.
-Recommended path: evaluate [Angular Material/CDK](https://github.com/angular/components/blob/main/LICENSE) and [Lucide](https://lucide.dev/license) with required notices. Inventory: 16 files import PrimeNG, including admin screens. Check icon usage separately. Pilot one representative admin form before migrating, then verify no remaining restricted dependencies. PrimeNG 21.1.9 targets Angular 21, so a direct downgrade is unsuitable for this Angular 22 app. No migration performed.
+G03A will evaluate [Angular Material/CDK](https://github.com/angular/components/blob/main/LICENSE) and [Lucide](https://lucide.dev/license) with required notices. Inventory: 16 files import PrimeNG, including admin screens. Check icon usage separately. Pilot one representative admin form before migrating, then verify no remaining restricted dependencies. PrimeNG 21.1.9 targets Angular 21, so a direct downgrade is unsuitable for this Angular 22 app. No migration performed.
 
 ## 2. Baseline: evidence, not completion percentages
 
@@ -89,8 +89,9 @@ Work in the order below by default. Dependencies identify actual technical gates
 |---|---|---|---|---|
 | G01 Product browsing | FIX-PRD-01 to 03 | `codex/fix-product-browsing` | None | Category, related-product, and zero-price regressions verified |
 | G02 Admin authentication | FIX-AUTH-01 to 02 | `codex/fix-admin-auth` | G01 reviewed | Server throttling and browser session lifecycle verified |
-| G03 Frontend build and rendering | STAB-FE-01 to 03 | `codex/stabilize-frontend-build` | G02 reviewed | Production build passes; API and rendering policies documented |
-| G04 Test infrastructure | QA-BASE-01 | `codex/isolate-integration-tests` | G03 | Backend tests run only against an isolated database using production-equivalent HTTP setup |
+| G03 Frontend build and rendering | STAB-FE-01 to 03 | `fix/stabilize-frontend-build` | G02 reviewed | Production build passes; API and rendering policies documented |
+| G03A Replace PrimeUI | MIG-UI-01 to 06 | `codex/replace-primeui` | G03 merged | No Prime dependencies, regression checks pass and user approves paired screenshots |
+| G04 Test infrastructure | QA-BASE-01 | `codex/isolate-integration-tests` | G03A reviewed (sequence) | Backend tests run only against an isolated database using production-equivalent HTTP setup |
 | G05 Upload consistency | FIX-MEDIA-01 | `codex/fix-upload-consistency` | G04 | Failure paths preserve references and compensate new uploads |
 | G06 Order and offer correctness | FIX-DATA-01 to 02 | `codex/fix-order-offer-validation` | G04, G05 | Exact money arithmetic and partial date updates verified |
 | G07 Design direction | DESIGN-01 to 02 | `codex/design-direction` | G06 reviewed | User selects and approves one visual direction |
@@ -103,7 +104,7 @@ Work in the order below by default. Dependencies identify actual technical gates
 | G14 Release verification | QA-REL-01 to 02 | `codex/release-verification` | G05, G06, G12, G13 | Functional and visual release evidence recorded |
 | G15 Deployment and handoff | REL-01 to 02 | `codex/release-handoff` | G14 | Deployment configuration validated and remaining decisions resolved |
 
-Review checkpoints: G03 technical baseline; G07 direction selection; G09 first complete public page; G14 release acceptance. These are review points, not permission to publish.
+Review checkpoints: G03 technical baseline, G03A visual parity approval before merge; G07 direction selection; G09 first complete public page; G14 release acceptance. These are review points, not permission to publish.
 
 ### Current scope decision — Small public catalog
 
@@ -222,6 +223,8 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
 
 ### STAB-FE-02 — Define rendering and data freshness behavior
 
+Review (2026-12-16): home, products and offers fetch changing data. About and contact also include the shared banner. All five currently prerender. Detail uses SSR. Admin routes render on the server and the guard permits server activation. Test a single production build against mutable fixtures with preview off, compare raw HTML and hydrated requests, check API outages, and verify admin isolation across two sessions and a guest. No implementation yet.
+
 - [ ] Review whether public startup needs session restoration. Preserve server validation before protected navigation, avoid redirect loops and never suppress unexpected 401s.
 
 - **Status:** TODO
@@ -258,6 +261,54 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
   - [ ] Backend build still passes; before/after initial bundle sizes are recorded.
 - **Verification:** Pending.
 
+### G03A — Replace PrimeUI while preserving the approved visual identity
+
+Start from updated main after G03 merges. Use one branch and one logical commit per task. Review each task manually. G04 follows G03A by agreement, with no technical coupling. Preserve branding, typography, colors, spacing, imagery, animations and responsive behavior. Obtain separate approval for deliberate visual improvements. Keep the baseline commit available for rollback.
+
+#### MIG-UI-01 — Inventory and capture the baseline
+
+- **Status:** TODO
+- **Dependencies:** G03 merged.
+- [ ] Map routes, shared controls, imports, icon classes, styles, theme providers and indirect dependencies, including inactive templates. Record baseline SHA and test results.
+- [ ] Before edits, capture public and authorized admin screens at 375 and 1440 px in Arabic and English. Record viewport height, browser, data mode, fixtures and UI state. Include mobile menu, cart, details, checkout, tables, form validation and open dialogs. Use sanitized data and reproducible motion frames. Record inaccessible screens as blocked.
+- **Suggested commit:** `docs(ui): record PrimeUI inventory and visual baseline`
+
+#### MIG-UI-02 — Pilot replacement controls
+
+- **Status:** TODO
+- **Dependencies:** MIG-UI-01.
+- [ ] Verify compatible, zero-fee dependencies and notices. Pilot Angular Material/CDK or native controls on one admin form with scoped styles. Compare screenshots and verify focus, keyboard, validation and RTL before wider rollout.
+- **Suggested commit:** `refactor(ui): pilot accessible controls on an admin form`
+
+#### MIG-UI-03 — Replace PrimeIcons
+
+- **Status:** TODO
+- **Dependencies:** MIG-UI-02.
+- [ ] Map icons to Lucide or local SVGs. Verify stroke, size, alignment, direction, accessible labels and dynamic states on public and admin screens. Remove PrimeIcons styles and package after checking all references.
+- **Suggested commit:** `refactor(ui): replace PrimeIcons across both layouts`
+
+#### MIG-UI-04 — Migrate public components
+
+- **Status:** TODO
+- **Dependencies:** MIG-UI-03.
+- [ ] Preserve custom public styling. Replace remaining PrimeNG controls and verify navigation, galleries, cart, checkout, contact and feedback states against the baseline. Check SSR and hydration.
+- **Suggested commit:** `refactor(web): migrate public controls without redesign`
+
+#### MIG-UI-05 — Migrate admin components
+
+- **Status:** TODO
+- **Dependencies:** MIG-UI-04.
+- [ ] Replace remaining tables, filters, inputs, date pickers, dialogs, notifications and loading states. Verify keyboard flow, focus return, pagination, permissions and form behavior with isolated data.
+- **Suggested commit:** `refactor(admin): replace remaining PrimeNG controls`
+
+#### MIG-UI-06 — Remove dependencies and obtain visual sign-off
+
+- **Status:** TODO
+- **Dependencies:** MIG-UI-05.
+- [ ] Remove remaining Prime providers, packages, themes and unused styles. Check lockfile, installed tree, production output and third-party notices. Run clean install, tests, production build and Console/Network checks.
+- [ ] Repeat the baseline matrix under identical conditions. Present labeled before/after pairs and list differences. Fix regressions and rerun affected checks. Require explicit user approval of visual parity before merging. Missing evidence stays open.
+- **Suggested commit:** `chore(ui): remove PrimeUI and document regression evidence`
+
 ### QA-BASE-01 — Establish isolated, production-equivalent API integration tests
 
 - **Status:** TODO
@@ -265,7 +316,7 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
 - **Objective:** Make subsequent backend failure-path tests safe and representative.
 - **Scope:** Dedicated test database configuration, guarded setup/cleanup, and HTTP bootstrap alignment for validation, response envelope, exceptions, cookies, and guards. Choose test doubles for Cloudinary/n8n in automated suites.
 - **Out of scope:** Running cleanup against development or production data and contacting real notification recipients.
-- **Dependencies:** G03.
+- **Dependencies:** G03 technically, scheduled after G03A.
 - **Branch:** G04.
 - **Suggested commit:** `test(api): isolate integration data and align HTTP bootstrap`
 - **Acceptance criteria:**
@@ -363,7 +414,7 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
 
 ### UI-BASE-01 — Implement shared design foundations
 
-- [ ] Address PrimeUI dependencies before adding more controls. See the licensing decision below. Preserve admin forms, tables, dialogs, focus behavior, icons and RTL.
+- [ ] Reuse G03A replacements and prevent reintroduction of PrimeUI. Preserve admin forms, tables, dialogs, focus behavior, icons and RTL.
 
 - **Status:** TODO
 - **Reference:** EP-01-02; approved DESIGN-02 artifact.
@@ -610,6 +661,6 @@ G01 implementation completion is separate from push, review, and integration. It
 | FIX-AUTH-01 | `b69073a` | Login throttling is enforced on the login route and regression-tested. |
 | FIX-AUTH-02 | `5434a7a` | Admin session state is validated by the server-held HttpOnly cookie. |
 
-G02 merged in PR #19. **G03 is in progress (1/3)** on `fix/stabilize-frontend-build` from `0990d70`. Review STAB-FE-01 before starting STAB-FE-02.
+G02 merged in PR #19. **G03 is in progress (1/3)** on `fix/stabilize-frontend-build` from `0990d70`. STAB-FE-02 reviewed on 2026-12-16, implementation pending. Finish G03 before starting G03A.
 
 The user's authorization in Section 1 covers necessary file changes for tasks in this completion plan without repeated file-by-file permission requests. Design selection, publication, and work outside the plan remain explicit user decisions.
