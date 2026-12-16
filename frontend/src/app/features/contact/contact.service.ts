@@ -92,19 +92,15 @@ export class ContactService {
     );
   }
 
-  /**
-   * Lightweight call to refresh only the unreadCount signal.
-   * Called by the admin layout on init so the nav badge is populated
-   * immediately, before the user visits the messages page.
-   */
-  fetchUnreadBadgeCount(): void {
-    this.api.get<ApiResponse<ContactMessage[]>>('/admin/contact-messages').pipe(
+  /** Refresh the optional badge on authenticated pages without their own count. */
+  fetchUnreadBadgeCount() {
+    return this.api.get<ApiResponse<ContactMessage[]>>('/admin/contact-messages').pipe(
       tap(res => {
         if (res.meta != null) {
           this.unreadCount.set(res.meta.unreadCount ?? 0);
         }
       })
-    ).subscribe();
+    ).subscribe({ error: () => this.unreadCount.set(0) });
   }
 
   /**

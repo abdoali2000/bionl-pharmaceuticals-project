@@ -242,7 +242,9 @@ Review (2026-12-16): home, products and offers fetch changing data. About and co
   - [x] Admin pages cannot share private server-rendered or cached data between requests.
 - **Verification:** 2026-12-16, implementation `b88ffca`. See [rendering policy](../frontend/API-CONFIG.md). Production built with the API unavailable, zero static routes. PrimeUI and two size warnings remain. 27/27 unit tests passed including one-use data transfer and session expiry. [Production smoke test](../frontend/verify-ssr.mjs) verified six public routes across updated fixture prices (123 to 456) and offers without rebuilding. HTML uses no-store. No API calls during admin HTML rendering for guest and two synthetic cookies. Simulated 503 hides banner and offers retry. No real records changed. Public startup no longer restores sessions. Protected navigation validates in the browser. Real authenticated browser session and Network inspection remain manual.
 
-#### STAB-FE-02 manual review — pending
+#### STAB-FE-02 manual review — login recheck pending
+
+2026-12-16: User reported a protected contact-messages 401 on the login screen. The shared layout now waits for authenticated navigation and reuses dashboard and inbox counts. All 28 tests passed, including the actual login route, a simulated session, one dashboard inbox read and badge reset. Recheck login after logout with a clean Network log.
 
 - [ ] Reload public pages in preview. Check seven samples, banner, product details, no /auth/me on public startup and no hydration errors.
 - [ ] In a private window, /admin/dashboard redirects to login with returnUrl. Confirm valid login, reload, logout and protected navigation after logout.

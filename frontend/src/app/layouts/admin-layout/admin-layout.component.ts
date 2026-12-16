@@ -1,5 +1,8 @@
-import { Component, inject, computed, OnInit, PLATFORM_ID } from '@angular/core';
+import { Component, inject, computed, effect, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { NavigationEnd, Router } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map } from 'rxjs';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { LanguageService } from '../../core/services/language.service';
@@ -237,7 +240,7 @@ import { ContactService } from '../../features/contact/contact.service';
     </div>
   `
 })
-export class AdminLayoutComponent implements OnInit {
+export class AdminLayoutComponent {
   readonly authService = inject(AuthService);
   readonly langService = inject(LanguageService);
   readonly contactService = inject(ContactService);
@@ -245,11 +248,31 @@ export class AdminLayoutComponent implements OnInit {
 
   readonly isAr = () => this.langService.currentLang() === 'ar';
 
-  ngOnInit(): void {
-    // Only fetch the unread badge count in the browser.
-    // During SSR there is no auth cookie, so the request would return 401.
-    if (isPlatformBrowser(this.platformId)) {
-      this.contactService.fetchUnreadBadgeCount();
-    }
+  constructor() {
+    if (!isPlatformBrowser(this.platformId)) return;
+
+    const router = inject(Router);
+    const page = toSignal(router.events.pipe(
+      filter(event => event instanceof NavigationEnd),
+      map(event => event.urlAfterRedirects.split(/[?#]/)[0]),
+    ));
+    const adminId = computed(() => this.authService.currentAdmin()?.id);
+    // Dashboard and inbox already fetch the count in their own requests.
+    const badgeOwner = computed(() => {
+      const path = page();
+      return path?.startsWith('/admin/') &&
+        !['/admin/login', '/admin/dashboard', '/admin/contact'].includes(path)
+        ? adminId() : undefined;
+    });
+    effect(onCleanup => {
+      if (!adminId()) {
+        this.contactService.unreadCount.set(0);
+        return;
+      }
+      if (badgeOwner()) {
+        const request = this.contactService.fetchUnreadBadgeCount();
+        onCleanup(() => request.unsubscribe());
+      }
+    });
   }
 }

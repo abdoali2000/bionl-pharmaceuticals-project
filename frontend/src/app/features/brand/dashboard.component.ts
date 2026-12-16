@@ -1,6 +1,7 @@
 import { Component, inject, signal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { ContactService } from '../contact/contact.service';
 import { ApiService } from '../../core/services/api.service';
 import { LanguageService } from '../../core/services/language.service';
 @Component({
@@ -64,13 +65,15 @@ export class DashboardComponent {
   ]);
   constructor() {
     const api = inject(ApiService);
+    const contact = inject(ContactService);
     if (isPlatformBrowser(inject(PLATFORM_ID))) {
       ['/admin/products', '/categories', '/admin/orders', '/admin/contact-messages'].forEach(
         (endpoint, index) =>
           api
             .get<any>(endpoint)
             .subscribe({
-              next: (r) =>
+              next: (r) => {
+                if (endpoint === '/admin/contact-messages') contact.unreadCount.set(r.meta?.unreadCount ?? 0);
                 this.stats.update((rows) =>
                   rows.map((row, i) =>
                     i === index
@@ -84,7 +87,8 @@ export class DashboardComponent {
                         }
                       : row,
                   ),
-                ),
+                );
+              },
               error: () => this.error.set(true),
             }),
       );
