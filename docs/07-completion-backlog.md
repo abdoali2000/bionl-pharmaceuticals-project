@@ -36,6 +36,38 @@ Keep tracking lightweight: update status and add a short verification note with 
 5. Run focused checks and the group's exit checks. Record results, actual branch, and commit references here.
 6. Review the group before integration. Do not start dependent work against changes that have not been integrated or explicitly selected as its base.
 
+### Manual acceptance after every task and group
+
+Start the site, share a local URL and numbered steps with expected visible results,
+and record the user's acceptance or issues before moving on. Identify preview data
+and unavailable integrations. Keep automated checks separate from user acceptance.
+
+Repeat this checklist after each task and at group exit. Record pass, fail or unverified with the route and reproduction steps.
+
+- [ ] Inspect Console after reload and interaction. Explain expected messages and investigate unexpected exceptions or warnings.
+- [ ] Inspect Network for URLs, status codes, duplicate calls and failed resources. Distinguish browser requests from server rendering and preview data.
+- [ ] Verify normal and failure/retry behavior on the active route. Confirm no unexpected errors or redirects.
+- [ ] For UI changes check desktop and mobile, Arabic RTL and English LTR, including overflow and controls.
+
+Environment follow-up (2026-12-15): frontend npm scripts now use pinned Node 24.24.0 and sequential Vitest files. With both servers running, npm.cmd test -- --watch=false passed 25/25 without NODE_OPTIONS. Local /products, /api/categories and /api/offers/banner returned HTTP 200.
+
+#### STAB-FE-01 manual acceptance — catalog reviewed
+
+The preview catalog was reviewed by the user. The banner outage was verified in the automated test and the production smoke test with preview disabled. Manual failure testing on the inactive category controls does not apply to the published catalog route.
+
+Historical guest session check (2026-12-15, before STAB-FE-02): browser initialization calls restoreSession. GET /api/auth/me is guarded by JwtAuthGuard and expects the access_token cookie. Cookie-free local checks returned 401 twice while categories and offers/banner returned 200. The client clears session state and resolves false without redirecting public pages. This is expected for guests only. Focused auth and API tests passed 5/5. A live authenticated admin session remains unverified. Angular development and hydration info (zero skipped components) require no action.
+
+1. Open /products in development. Confirm the preview notice and seven sample cards.
+2. Open a product and return to the catalog. Confirm the list remains available.
+3. No category request, search or filter controls are expected on the active BrandPagesComponent route (small-catalog decision). Category failure and retry tests use the inactive ProductsPageComponent via a test router. The earlier offline retry markup check is not evidence of a retry control on the live route.
+4. With preview disabled, block */offers/banner* and navigate within the app. Verify navigation still works and the banner is hidden when the request fails. Restore networking and preview after the check.
+
+#### PrimeUI licensing decision — replacement approved on 2026-12-16 for G03A
+
+The user requires a zero-cost path for delivery and maintenance. PrimeNG 22.1.0 and PrimeIcons 8.0.0 both require a valid key per their installed LICENSE.md files. The observed warning is unresolved. No key registered or purchase authorized. Do not bypass license checks.
+[Community terms](https://primeui.dev/licenses/community) allow eligible client projects with annual eligibility renewal. Eligibility and the future maintenance team are unconfirmed. [Source handoff terms](https://primeui.dev/licenses/oem) specify separate commercial licensing when client developers continue development.
+G03A will evaluate [Angular Material/CDK](https://github.com/angular/components/blob/main/LICENSE) and [Lucide](https://lucide.dev/license) with required notices. Inventory: 16 files import PrimeNG, including admin screens. Check icon usage separately. Pilot one representative admin form before migrating, then verify no remaining restricted dependencies. PrimeNG 21.1.9 targets Angular 21, so a direct downgrade is unsuitable for this Angular 22 app. No migration performed.
+
 ## 2. Baseline: evidence, not completion percentages
 
 | Area | Baseline evidence |
@@ -59,8 +91,9 @@ Work in the order below by default. Dependencies identify actual technical gates
 |---|---|---|---|---|
 | G01 Product browsing | FIX-PRD-01 to 03 | `codex/fix-product-browsing` | None | Category, related-product, and zero-price regressions verified |
 | G02 Admin authentication | FIX-AUTH-01 to 02 | `codex/fix-admin-auth` | G01 reviewed | Server throttling and browser session lifecycle verified |
-| G03 Frontend build and rendering | STAB-FE-01 to 03 | `codex/stabilize-frontend-build` | G02 reviewed | Production build passes; API and rendering policies documented |
-| G04 Test infrastructure | QA-BASE-01 | `codex/isolate-integration-tests` | G03 | Backend tests run only against an isolated database using production-equivalent HTTP setup |
+| G03 Frontend build and rendering | STAB-FE-01 to 03 | `fix/stabilize-frontend-build` | G02 reviewed | Production build passes; API and rendering policies documented |
+| G03A Replace PrimeUI | MIG-UI-01 to 06 | `codex/replace-primeui` | G03 merged | No Prime dependencies, regression checks pass and user approves paired screenshots |
+| G04 Test infrastructure | QA-BASE-01 | `codex/isolate-integration-tests` | G03A reviewed (sequence) | Backend tests run only against an isolated database using production-equivalent HTTP setup |
 | G05 Upload consistency | FIX-MEDIA-01 | `codex/fix-upload-consistency` | G04 | Failure paths preserve references and compensate new uploads |
 | G06 Order and offer correctness | FIX-DATA-01 to 02 | `codex/fix-order-offer-validation` | G04, G05 | Exact money arithmetic and partial date updates verified |
 | G07 Design direction | DESIGN-01 to 02 | `codex/design-direction` | G06 reviewed | User selects and approves one visual direction |
@@ -73,7 +106,7 @@ Work in the order below by default. Dependencies identify actual technical gates
 | G14 Release verification | QA-REL-01 to 02 | `codex/release-verification` | G05, G06, G12, G13 | Functional and visual release evidence recorded |
 | G15 Deployment and handoff | REL-01 to 02 | `codex/release-handoff` | G14 | Deployment configuration validated and remaining decisions resolved |
 
-Review checkpoints: G03 technical baseline; G07 direction selection; G09 first complete public page; G14 release acceptance. These are review points, not permission to publish.
+Review checkpoints: G03 technical baseline, G03A visual parity approval before merge; G07 direction selection; G09 first complete public page; G14 release acceptance. These are review points, not permission to publish.
 
 ### Current scope decision — Small public catalog
 
@@ -175,24 +208,28 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
 
 ### STAB-FE-01 — Configure API endpoints and recover from noncritical failures
 
-- **Status:** TODO
+- **Status:** DONE
 - **Reference:** EP-01-02, EP-06-02.
 - **Objective:** Remove deployment dependence on a hardcoded localhost URL and stop noncritical banner errors from escaping.
 - **Scope:** Environment/runtime configuration appropriate to browser and SSR requests; banner and category-loading error handling. Document the selected configuration.
 - **Out of scope:** Live deployment and exposing private server configuration to browser bundles.
 - **Dependencies:** G02 reviewed.
-- **Branch:** G03.
+- **Branch:** `fix/stabilize-frontend-build` (G03).
 - **Suggested commit:** `fix(frontend): configure API endpoints and recover from loading errors`
 - **Acceptance criteria:**
-  - [ ] Local and production API addresses are configurable without editing the service implementation.
-  - [ ] Browser requests and SSR use an appropriate, reachable endpoint with credentials where required.
-  - [ ] Banner failure hides the optional banner without an uncaught exception; category failure has a defined recovery state.
-  - [ ] API-unavailable behavior is verified rather than hidden by a successful-path-only check.
-- **Verification:** Pending.
+  - [x] Local and production API addresses are configurable without editing the service implementation.
+  - [x] Browser requests and SSR use an appropriate, reachable endpoint with credentials where required.
+  - [x] Banner failure hides the optional banner without an uncaught exception; category failure has a defined recovery state.
+  - [x] API-unavailable behavior is verified rather than hidden by a successful-path-only check.
+- **Verification:** 2026-12-15, implementation `0011446`. See [API configuration](../frontend/API-CONFIG.md). On Node 26 the default baseline failed 15 tests due to localStorage. With NODE_OPTIONS=--no-experimental-webstorage the baseline passed 22/22 and the final suite passed 25/25, including banner 503, category network failure and retry with preserved filters, and scoped SSR cookie forwarding. Application TypeScript and Git whitespace checks passed. Production build with an unavailable API prerendered five routes, including products without a banner (retry UI verified only in the inactive component test). Initial bundle (619.83 kB) and order form styles (5.12 kB) still trigger warnings. A local stub on a custom SSR base served product and banner data (HTTP 200 page, no public cookie forwarding). The actual backend was offline. Live proxy, browser session integration and deployment remain unverified.
 
 ### STAB-FE-02 — Define rendering and data freshness behavior
 
-- **Status:** TODO
+Review (2026-12-16): home, products and offers fetch changing data. About and contact also include the shared banner. All five currently prerender. Detail uses SSR. Admin routes render on the server and the guard permits server activation. Test a single production build against mutable fixtures with preview off, compare raw HTML and hydrated requests, check API outages, and verify admin isolation across two sessions and a guest. Implemented below.
+
+- [x] Review whether public startup needs session restoration. Preserve server validation before protected navigation, avoid redirect loops and never suppress unexpected 401s.
+
+- **Status:** DONE
 - **Reference:** EP-01-02, EP-03-05, EP-03-06, EP-06-02, EP-08-01.
 - **Objective:** Ensure dynamic public data and server-rendered HTML follow a deliberate freshness policy.
 - **Scope:** Route rendering modes, transfer behavior, build-time API dependencies, and admin rendering boundaries. Prefer request-time SSR for changing catalog/offers unless a different update mechanism is agreed and verified.
@@ -201,15 +238,25 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
 - **Branch:** G03.
 - **Suggested commit:** `fix(ssr): define fresh data rendering for public routes`
 - **Acceptance criteria:**
-  - [ ] A newly changed product or offer appears on a fresh request according to the documented policy without an unexplained stale build snapshot.
-  - [ ] Server HTML contains public data when API data is available; failure behavior is explicit.
-  - [ ] Static generation does not silently require an undeclared running local API.
-  - [ ] Admin pages cannot share private server-rendered or cached data between requests.
-- **Verification:** Pending.
+  - [x] A newly changed product or offer appears on a fresh request according to the documented policy without an unexplained stale build snapshot.
+  - [x] Server HTML contains public data when API data is available; failure behavior is explicit.
+  - [x] Static generation does not silently require an undeclared running local API.
+  - [x] Admin pages cannot share private server-rendered or cached data between requests.
+- **Verification:** 2026-12-16, implementation `b88ffca`. See [rendering policy](../frontend/API-CONFIG.md). Production built with the API unavailable, zero static routes. PrimeUI and two size warnings remain. 27/27 unit tests passed including one-use data transfer and session expiry. [Production smoke test](../frontend/verify-ssr.mjs) verified six public routes across updated fixture prices (123 to 456) and offers without rebuilding. HTML uses no-store. No API calls during admin HTML rendering for guest and two synthetic cookies. Simulated 503 hides banner and offers retry. No real records changed. Public startup no longer restores sessions. Protected navigation validates in the browser. Real authenticated browser session and Network inspection remain manual.
+
+#### STAB-FE-02 manual review — accepted
+
+2026-12-16: User reported a protected contact-messages 401 on the login screen. The shared layout now waits for authenticated navigation and reuses dashboard and inbox counts. All 28 tests passed, including the actual login route, a simulated session, one dashboard inbox read and badge reset. The user confirmed the contact-messages 401 disappeared and the local checks passed.
+
+- [x] Reload public pages in preview. Check seven samples, banner, product details, no /auth/me on public startup and no hydration errors.
+- [x] In a private window, /admin/dashboard redirects to login with returnUrl. Confirm valid login, reload, logout and protected navigation after logout.
+- [ ] With preview off in staging, verify a controlled update after reload without rebuilding and no duplicate successful public GET during hydration. Preview data cannot demonstrate this.
 
 ### STAB-FE-03 — Restore a passing production build and meaningful baseline tests
 
-- **Status:** TODO
+- [x] Investigate NG0913 on /products for /brand/product-1.svg. Prioritize the measured above-fold LCP image, retain lazy loading below the fold and recheck Console and the waterfall on mobile and desktop.
+
+- **Status:** DONE
 - **Reference:** EP-01-02; audit: bundle budget and stale scaffold test.
 - **Objective:** Establish a repeatable technical baseline before visual implementation.
 - **Scope:** Route-level lazy loading, necessary import cleanup, measured stylesheet reductions, and replacing the obsolete scaffold-title assertion with a useful application check.
@@ -218,11 +265,80 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
 - **Branch:** G03.
 - **Suggested commit:** `perf(frontend): split route bundles and restore build checks`
 - **Acceptance criteria:**
-  - [ ] Frontend production build exits successfully under the configured error budgets; remaining warnings are explained.
-  - [ ] Admin feature code is loaded separately from the initial public experience where practical; direct navigation still works.
-  - [ ] Existing frontend tests pass and no assertion expects the removed Angular welcome page.
-  - [ ] Backend build still passes; before/after initial bundle sizes are recorded.
-- **Verification:** Pending.
+  - [x] Frontend production build exits successfully under the configured error budgets; remaining warnings are explained.
+  - [x] Admin feature code is loaded separately from the initial public experience where practical; direct navigation still works.
+  - [x] Existing frontend tests pass and no assertion expects the removed Angular welcome page.
+  - [x] Backend build still passes; before/after initial bundle sizes are recorded.
+- **Verification:** Production frontend and backend builds passed. The route shell test covers router-outlet. All 28 frontend tests and the production SSR smoke test passed. The initial browser dependency graph has five files and no admin page or layout code. Admin and checkout URLs returned 200 from the running dev server.
+
+| Measurement | Before | After |
+| --- | ---: | ---: |
+| Initial browser bundle | 619.94 kB | 619.95 kB |
+| Estimated initial transfer | 146.41 kB | 146.45 kB |
+| Checkout component CSS | 5.12 kB | 4.70 kB |
+| Median first catalog image request at 1440 × 900 | 901 ms | 753 ms |
+| Median first catalog image request at 390 × 844 | 413 ms | 133 ms |
+| Median LCP at 1440 × 900 | 1680 ms | 2128 ms |
+| Median LCP at 390 × 844 | 888 ms | 456 ms |
+
+Browser figures are three local Chromium dev-server navigations per viewport with HTTP cache disabled. Desktop LCP varied and did not improve in this sample. The first card changed to eager/high and the other cards stayed lazy. No NG0913 appeared in the six post-change console checks. Checkout smoke checks confirmed focus outline, responsive columns, no horizontal overflow and disabled sample-order submission. No order was submitted.
+
+Remaining warning thresholds are 500 kB initial and 4 kB component CSS. Error budgets remain 1 MB and 8 kB. Prime contributes to initial size and still shows its license warning. Remeasure at MIG-UI-06. Recheck residual checkout CSS and LCP with real images at QA-REL-02. Global font requests and bundled typography remain as measured.
+
+#### STAB-FE-03 manual review — accepted
+
+- [x] Reload /products on desktop and mobile with DevTools open. First card image loads eager/high. Other cards retain lazy loading and no NG0913 appears for the first card.
+- [x] Add a sample product and open checkout. Check summary, field focus, validation affordances and mobile layout. Sample submission stays disabled.
+- [x] Open /admin/dashboard directly. Confirm a signed-in dashboard or a guest redirect to login and no unexpected console errors.
+
+
+### G03A — Replace PrimeUI while preserving the approved visual identity
+
+Start from updated main after G03 merges. Use one branch and one logical commit per task. Review each task manually. G04 follows G03A by agreement, with no technical coupling. Preserve branding, typography, colors, spacing, imagery, animations and responsive behavior. Obtain separate approval for deliberate visual improvements. Keep the baseline commit available for rollback.
+
+#### MIG-UI-01 — Inventory and capture the baseline
+
+- **Status:** TODO
+- **Dependencies:** G03 merged.
+- [ ] Map routes, shared controls, imports, icon classes, styles, theme providers and indirect dependencies, including inactive templates. Record baseline SHA and test results.
+- [ ] Before edits, capture public and authorized admin screens at 375 and 1440 px in Arabic and English. Record viewport height, browser, data mode, fixtures and UI state. Include mobile menu, cart, details, checkout, tables, form validation and open dialogs. Use sanitized data and reproducible motion frames. Record inaccessible screens as blocked.
+- **Suggested commit:** `docs(ui): record PrimeUI inventory and visual baseline`
+
+#### MIG-UI-02 — Pilot replacement controls
+
+- **Status:** TODO
+- **Dependencies:** MIG-UI-01.
+- [ ] Verify compatible, zero-fee dependencies and notices. Pilot Angular Material/CDK or native controls on one admin form with scoped styles. Compare screenshots and verify focus, keyboard, validation and RTL before wider rollout.
+- **Suggested commit:** `refactor(ui): pilot accessible controls on an admin form`
+
+#### MIG-UI-03 — Replace PrimeIcons
+
+- **Status:** TODO
+- **Dependencies:** MIG-UI-02.
+- [ ] Map icons to Lucide or local SVGs. Verify stroke, size, alignment, direction, accessible labels and dynamic states on public and admin screens. Remove PrimeIcons styles and package after checking all references.
+- **Suggested commit:** `refactor(ui): replace PrimeIcons across both layouts`
+
+#### MIG-UI-04 — Migrate public components
+
+- **Status:** TODO
+- **Dependencies:** MIG-UI-03.
+- [ ] Preserve custom public styling. Replace remaining PrimeNG controls and verify navigation, galleries, cart, checkout, contact and feedback states against the baseline. Check SSR and hydration.
+- **Suggested commit:** `refactor(web): migrate public controls without redesign`
+
+#### MIG-UI-05 — Migrate admin components
+
+- **Status:** TODO
+- **Dependencies:** MIG-UI-04.
+- [ ] Replace remaining tables, filters, inputs, date pickers, dialogs, notifications and loading states. Verify keyboard flow, focus return, pagination, permissions and form behavior with isolated data.
+- **Suggested commit:** `refactor(admin): replace remaining PrimeNG controls`
+
+#### MIG-UI-06 — Remove dependencies and obtain visual sign-off
+
+- **Status:** TODO
+- **Dependencies:** MIG-UI-05.
+- [ ] Remove remaining Prime providers, packages, themes and unused styles. Check lockfile, installed tree, production output and third-party notices. Run clean install, tests, production build and Console/Network checks.
+- [ ] Repeat the baseline matrix under identical conditions. Present labeled before/after pairs and list differences. Fix regressions and rerun affected checks. Require explicit user approval of visual parity before merging. Missing evidence stays open.
+- **Suggested commit:** `chore(ui): remove PrimeUI and document regression evidence`
 
 ### QA-BASE-01 — Establish isolated, production-equivalent API integration tests
 
@@ -231,7 +347,7 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
 - **Objective:** Make subsequent backend failure-path tests safe and representative.
 - **Scope:** Dedicated test database configuration, guarded setup/cleanup, and HTTP bootstrap alignment for validation, response envelope, exceptions, cookies, and guards. Choose test doubles for Cloudinary/n8n in automated suites.
 - **Out of scope:** Running cleanup against development or production data and contacting real notification recipients.
-- **Dependencies:** G03.
+- **Dependencies:** G03 technically, scheduled after G03A.
 - **Branch:** G04.
 - **Suggested commit:** `test(api): isolate integration data and align HTTP bootstrap`
 - **Acceptance criteria:**
@@ -329,6 +445,8 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
 
 ### UI-BASE-01 — Implement shared design foundations
 
+- [ ] Reuse G03A replacements and prevent reintroduction of PrimeUI. Preserve admin forms, tables, dialogs, focus behavior, icons and RTL.
+
 - **Status:** TODO
 - **Reference:** EP-01-02; approved DESIGN-02 artifact.
 - **Objective:** Give public pages one reusable visual foundation.
@@ -362,6 +480,8 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
 - **Verification:** Pending.
 
 ### PAGE-01 — Implement the API-driven home page
+
+- [ ] Proposed content schedule: prepare approved bilingual copy, prices, images and offers now. After G06 validate them in isolated staging with preview disabled before accepting G09–G11. Check real image proportions and text lengths. Verify the complete catalog in G14. Keep production import separate for G15 with explicit approval and a backup. Never overwrite existing data or publish samples.
 
 - **Status:** TODO
 - **Reference:** EP-08-01 and its original AC.
@@ -447,6 +567,8 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
 
 ### ADMIN-01 — Implement the admin overview
 
+- [ ] Review current dashboard, navigation and login screenshots with the user. Propose a light white/purple layout using public typography, accents and spacing. Preserve legibility, information density, RTL and contrast. Compare before/after separately from G03A parity and obtain visual approval.
+
 - **Status:** TODO
 - **Reference:** EP-08-03 and its original AC.
 - **Objective:** Replace the dashboard placeholder with useful summary data.
@@ -481,6 +603,8 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
 
 ### QA-REL-01 — Verify complete business journeys
 
+- [ ] Verify guest /auth/me 401 without public redirect, valid session 200 after reload and expired protected session returning to login. Investigate any valid-session 401.
+
 - **Status:** TODO
 - **Reference:** Original functional AC for authentication, catalog, offers, orders, and contact.
 - **Objective:** Establish evidence that integrated features work together.
@@ -497,6 +621,8 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
 - **Verification:** Pending.
 
 ### QA-REL-02 — Verify visual quality, accessibility, RTL, and SSR
+
+- [ ] Recheck product LCP, hydration and unexpected console/network errors with preview off on desktop and mobile.
 
 - **Status:** TODO
 - **Reference:** Original mobile-first, bilingual, and SSR requirements.
@@ -531,6 +657,8 @@ On 2026-10-22, the user deferred customer-facing category filtering and search f
 - **Verification:** Pending.
 
 ### REL-02 — Resolve documentation discrepancies and record release readiness
+
+- [ ] Verify locked dependencies, bundled icons and third-party notices for zero-cost client handoff. Resolve the PrimeUI license warning before release and document maintenance rights.
 
 - **Status:** TODO
 - **Reference:** Audit: outdated README, single/multiple category discrepancy, model-count wording, tracked cookie file, and original AC coverage.
@@ -568,6 +696,6 @@ G01 implementation completion is separate from push, review, and integration. It
 | FIX-AUTH-01 | `b69073a` | Login throttling is enforced on the login route and regression-tested. |
 | FIX-AUTH-02 | `5434a7a` | Admin session state is validated by the server-held HttpOnly cookie. |
 
-The proposed next group is **G03 / STAB-FE-01 to STAB-FE-03** on `fix/stabilize-frontend-build`. It should begin from the updated `main` after G02 is reviewed and merged.
+G02 merged in PR #19. **G03 verified (3/3), ready for push and PR** on `fix/stabilize-frontend-build` from `0990d70`. STAB-FE-02 implemented on 2026-12-16. User accepted STAB-FE-02 with the login error corrected. The user accepted the STAB-FE-03 manual checks. Final review confirmed the latest production build and backend build, 28 frontend tests, the production SSR smoke test and a clean branch diff. Remote main still points to the G03 base. Preview-disabled staging integration and the deployed reverse proxy remain release verification items. Finish G03 integration before starting G03A.
 
 The user's authorization in Section 1 covers necessary file changes for tasks in this completion plan without repeated file-by-file permission requests. Design selection, publication, and work outside the plan remain explicit user decisions.

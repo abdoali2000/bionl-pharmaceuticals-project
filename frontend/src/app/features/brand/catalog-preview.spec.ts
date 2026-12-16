@@ -1,3 +1,4 @@
+import { PREVIEW } from '../../api.config';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
@@ -5,7 +6,7 @@ import { CatalogPreviewService } from './catalog-preview';
 import { ApiService } from '../../core/services/api.service';
 
 describe('Design preview boundaries', () => {
-  beforeEach(() => TestBed.configureTestingModule({providers:[provideHttpClient(),provideHttpClientTesting()]}));
+  beforeEach(() => TestBed.configureTestingModule({providers:[{ provide: PREVIEW, useValue: true }, provideHttpClient(),provideHttpClientTesting()]}));
   afterEach(() => TestBed.inject(HttpTestingController).verify());
   it('provides seven unique samples and leaves admin endpoints on the real API', () => {
     const preview=TestBed.inject(CatalogPreviewService);

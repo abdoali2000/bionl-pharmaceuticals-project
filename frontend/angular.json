@@ -44,6 +44,9 @@
           },
           "configurations": {
             "production": {
+              "fileReplacements": [
+                { "replace": "src/app/environment.ts", "with": "src/app/environment.production.ts" }
+              ],
               "budgets": [
                 {
                   "type": "initial",
@@ -79,7 +82,8 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": { "runnerConfig": "vitest.config.ts" }
         }
       }
     }

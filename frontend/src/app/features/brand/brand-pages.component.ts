@@ -175,8 +175,8 @@ import { RevealDirective } from './reveal.directive';
       </section>
       <section class="wrap brand-section collection-section">
         <div class="brand-product-grid">
-          @for (p of products.products(); track p.id) {
-            <app-product-card [product]="p" />
+          @for (p of products.products(); track p.id; let first = $first) {
+            <app-product-card [product]="p" [prioritizeImage]="first" />
           }
         </div>
         @if (products.loadingProducts()) {
@@ -278,26 +278,35 @@ import { RevealDirective } from './reveal.directive';
       </section>
       <section class="wrap brand-section">
         <div appReveal class="brand-offer-grid">
-          @for (o of offers.offers(); track o.id) {
-            <article appReveal class="brand-offer">
-              <span class="pill">{{ t('من بيو إن إل', 'FROM BIO NL') }}</span>
-              <h2>{{ t(o.titleAr, o.titleEn) }}</h2>
-              <p>{{ t(o.descriptionAr || '', o.descriptionEn || '') }}</p>
-              @if (o.imageUrl) {
-                <img [src]="o.imageUrl" [alt]="t(o.titleAr, o.titleEn)" />
-              }
-              <a class="brand-button secondary" routerLink="/products"
-                >{{ t('اكتشف المنتجات', 'Discover products') }} ↗</a
-              >
-            </article>
-          } @empty {
-            <div class="empty-brand">
-              <i class="pi pi-gift"></i>
-              <h2>{{ t('الجديد قادم، خليك قريب.', 'Good things are on the way.') }}</h2>
-              <a routerLink="/products">{{
-                t('اكتشف التشكيلة الحالية', 'Explore the collection')
-              }}</a>
-            </div>
+          @if (error()) {
+            <p role="alert">
+              {{ t('تعذر تحميل العروض', 'Unable to load offers') }}
+              <button (click)="load()">{{ t('إعادة المحاولة', 'Retry') }}</button>
+            </p>
+          } @else if (offers.loading()) {
+            <p>{{ t('جارٍ تحميل العروض…', 'Loading offers…') }}</p>
+          } @else {
+            @for (o of offers.offers(); track o.id) {
+              <article appReveal class="brand-offer">
+                <span class="pill">{{ t('من بيو إن إل', 'FROM BIO NL') }}</span>
+                <h2>{{ t(o.titleAr, o.titleEn) }}</h2>
+                <p>{{ t(o.descriptionAr || '', o.descriptionEn || '') }}</p>
+                @if (o.imageUrl) {
+                  <img [src]="o.imageUrl" [alt]="t(o.titleAr, o.titleEn)" />
+                }
+                <a class="brand-button secondary" routerLink="/products"
+                  >{{ t('اكتشف المنتجات', 'Discover products') }} ↗</a
+                >
+              </article>
+            } @empty {
+              <div class="empty-brand">
+                <i class="pi pi-gift"></i>
+                <h2>{{ t('الجديد قادم، خليك قريب.', 'Good things are on the way.') }}</h2>
+                <a routerLink="/products">{{
+                  t('اكتشف التشكيلة الحالية', 'Explore the collection')
+                }}</a>
+              </div>
+            }
           }
         </div>
       </section>
@@ -380,7 +389,7 @@ export class BrandPagesComponent {
     this.error.set(false);
     if (['home', 'products'].includes(this.page))
       this.products.loadProducts().subscribe({ error: () => this.error.set(true) });
-    if (['home', 'offers'].includes(this.page))
+    if (this.page === 'offers')
       this.offers.loadOffers().subscribe({ error: () => this.error.set(true) });
   }
 }

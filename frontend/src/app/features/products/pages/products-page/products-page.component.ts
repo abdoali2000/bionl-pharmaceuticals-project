@@ -275,6 +275,13 @@ import { ProductCardComponent } from '../../../../shared/components/product-card
             <p-skeleton width="80px" height="30px" borderRadius="999px" />
           }
         </div>
+      } @else if (productsService.categoriesFailed()) {
+        <div role="status">
+          {{ isAr() ? 'تعذّر تحميل التصنيفات.' : 'Categories are unavailable.' }}
+          <button class="chip" type="button" (click)="reloadCategories()">
+            {{ isAr() ? 'إعادة المحاولة' : 'Retry' }}
+          </button>
+        </div>
       } @else if (productsService.categories().length > 0) {
         <div class="category-chips" role="group" [attr.aria-label]="isAr() ? 'تصفية حسب التصنيف' : 'Filter by category'">
           <!-- "All" chip -->
@@ -430,9 +437,12 @@ export class ProductsPageComponent implements OnInit, OnDestroy {
   // Skeleton placeholder array (10 items)
   readonly skeletonItems = Array.from({ length: 10 }, (_, i) => i);
 
-  ngOnInit(): void {
-    // Load categories once on init
+  reloadCategories(): void {
     this.productsService.loadCategories().subscribe();
+  }
+
+  ngOnInit(): void {
+    this.reloadCategories();
 
     // Hydrate filter state from URL query params (SSR-compatible)
     const qp = this.route.snapshot.queryParams;

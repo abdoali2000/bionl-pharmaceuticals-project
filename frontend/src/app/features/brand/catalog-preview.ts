@@ -1,7 +1,6 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { PREVIEW } from '../../api.config';
 
-// Design preview only. Set false to use the real public API. Never seeds the database.
-export const CATALOG_PREVIEW = true;
 const names = [
   'Pure Balance',
   'Daily Essentials',
@@ -63,7 +62,7 @@ const offers = [
 
 @Injectable({ providedIn: 'root' })
 export class CatalogPreviewService {
-  readonly enabled = CATALOG_PREVIEW;
+  readonly enabled = inject(PREVIEW);
   response(endpoint: string): unknown | undefined {
     if (!this.enabled) return undefined;
     let data: unknown;
