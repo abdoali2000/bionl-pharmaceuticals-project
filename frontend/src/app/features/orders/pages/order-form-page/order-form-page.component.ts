@@ -6,7 +6,7 @@ import {
   computed,
   DestroyRef,
 } from '@angular/core';
-import { CommonModule, CurrencyPipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import {
   ReactiveFormsModule,
   FormBuilder,
@@ -15,7 +15,7 @@ import {
   ValidationErrors,
 } from '@angular/forms';
 import { Router } from '@angular/router';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { CartService } from '../../../../core/services/cart.service';
@@ -78,7 +78,7 @@ type SubmitState = 'idle' | 'loading' | 'error';
 @Component({
   selector: 'app-order-form-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, CurrencyPipe],
+  imports: [ReactiveFormsModule, CurrencyPipe],
   styles: [`
     :host {
       display: block;
@@ -88,9 +88,6 @@ type SubmitState = 'idle' | 'loading' | 'error';
 
     /* ── Page wrapper ─────────────────────────────────────────────────────────── */
     .page-wrapper {
-      max-width: 800px;
-      margin: 0 auto;
-      padding: 1.5rem 1rem;
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
@@ -102,24 +99,19 @@ type SubmitState = 'idle' | 'loading' | 'error';
     }
 
     .page-title {
-      font-size: 1.5rem;
       font-weight: 800;
-      color: #1e293b;
       margin: 0 0 0.375rem;
     }
 
     .page-subtitle {
       font-size: 0.9375rem;
-      color: #64748b;
       margin: 0;
     }
 
     /* ── Card ─────────────────────────────────────────────────────────────────── */
     .card {
       background: #fff;
-      border-radius: 1rem;
       padding: 1.5rem;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.05);
     }
 
     .card-title {
@@ -257,11 +249,8 @@ type SubmitState = 'idle' | 'loading' | 'error';
     .field-input, .field-select, .field-textarea {
       width: 100%;
       padding: 0.75rem 0.875rem;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 0.625rem;
+      border: 1.5px solid;
       font-size: 0.9375rem;
-      color: #1e293b;
-      background: #f8fafc;
       transition: border-color 0.2s, box-shadow 0.2s;
       box-sizing: border-box;
       font-family: inherit;
@@ -269,13 +258,7 @@ type SubmitState = 'idle' | 'loading' | 'error';
     }
 
     .field-input:focus, .field-select:focus, .field-textarea:focus {
-      border-color: #6366f1;
       box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
-      background: #fff;
-    }
-
-    .field-input.invalid, .field-select.invalid, .field-textarea.invalid {
-      border-color: #ef4444;
     }
 
     .field-textarea { resize: vertical; min-height: 90px; }
@@ -318,7 +301,7 @@ type SubmitState = 'idle' | 'loading' | 'error';
       background: #f8fafc;
     }
 
-    .payment-label:hover { border-color: #a5b4fc; background: #f5f3ff; }
+    .payment-label:hover { border-color: #a5b4fc; }
 
     .payment-option input[type="radio"]:checked + .payment-label {
       border-color: #6366f1;
@@ -344,7 +327,8 @@ type SubmitState = 'idle' | 'loading' | 'error';
       background: #f8fafc;
     }
 
-    .file-upload-zone:hover { border-color: #6366f1; background: #f5f3ff; }
+    .file-upload-zone:hover { border-color: #6366f1; }
+    :is(.payment-label, .file-upload-zone):hover { background: #f5f3ff; }
     .file-upload-zone.has-file { border-color: #22c55e; background: #f0fdf4; }
     .file-upload-zone.file-error { border-color: #ef4444; }
 
@@ -392,10 +376,8 @@ type SubmitState = 'idle' | 'loading' | 'error';
     .submit-btn {
       width: 100%;
       padding: 1rem;
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
       color: #fff;
       border: none;
-      border-radius: 0.75rem;
       font-size: 1.0625rem;
       font-weight: 700;
       cursor: pointer;
@@ -410,7 +392,6 @@ type SubmitState = 'idle' | 'loading' | 'error';
     .submit-btn:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
 
     .submit-btn:disabled {
-      background: #cbd5e1;
       cursor: not-allowed;
       transform: none;
     }

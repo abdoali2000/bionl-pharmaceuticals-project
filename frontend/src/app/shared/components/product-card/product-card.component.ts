@@ -104,7 +104,8 @@ import { RevealDirective } from '../../../features/brand/reveal.directive';
         <img
           [src]="product.coverImageUrl"
           [alt]="displayName()"
-          loading="lazy"
+          [attr.loading]="prioritizeImage ? 'eager' : 'lazy'"
+          [attr.fetchpriority]="prioritizeImage ? 'high' : null"
         />
       </div>
 
@@ -134,6 +135,8 @@ import { RevealDirective } from '../../../features/brand/reveal.directive';
 })
 export class ProductCardComponent {
   @Input({ required: true }) product!: PublicProductSummary & { categories?: PublicCategory[] };
+
+  @Input() prioritizeImage = false;
 
   private langService = inject(LanguageService);
   readonly isAr = this.langService.currentLang;

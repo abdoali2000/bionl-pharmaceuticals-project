@@ -175,8 +175,8 @@ import { RevealDirective } from './reveal.directive';
       </section>
       <section class="wrap brand-section collection-section">
         <div class="brand-product-grid">
-          @for (p of products.products(); track p.id) {
-            <app-product-card [product]="p" />
+          @for (p of products.products(); track p.id; let first = $first) {
+            <app-product-card [product]="p" [prioritizeImage]="first" />
           }
         </div>
         @if (products.loadingProducts()) {

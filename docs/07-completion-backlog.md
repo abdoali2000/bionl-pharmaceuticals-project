@@ -252,9 +252,9 @@ Review (2026-12-16): home, products and offers fetch changing data. About and co
 
 ### STAB-FE-03 — Restore a passing production build and meaningful baseline tests
 
-- [ ] Investigate NG0913 on /products for /brand/product-1.svg. Prioritize the measured above-fold LCP image, retain lazy loading below the fold and recheck Console and the waterfall on mobile and desktop.
+- [x] Investigate NG0913 on /products for /brand/product-1.svg. Prioritize the measured above-fold LCP image, retain lazy loading below the fold and recheck Console and the waterfall on mobile and desktop.
 
-- **Status:** TODO
+- **Status:** DONE
 - **Reference:** EP-01-02; audit: bundle budget and stale scaffold test.
 - **Objective:** Establish a repeatable technical baseline before visual implementation.
 - **Scope:** Route-level lazy loading, necessary import cleanup, measured stylesheet reductions, and replacing the obsolete scaffold-title assertion with a useful application check.
@@ -263,11 +263,32 @@ Review (2026-12-16): home, products and offers fetch changing data. About and co
 - **Branch:** G03.
 - **Suggested commit:** `perf(frontend): split route bundles and restore build checks`
 - **Acceptance criteria:**
-  - [ ] Frontend production build exits successfully under the configured error budgets; remaining warnings are explained.
-  - [ ] Admin feature code is loaded separately from the initial public experience where practical; direct navigation still works.
-  - [ ] Existing frontend tests pass and no assertion expects the removed Angular welcome page.
-  - [ ] Backend build still passes; before/after initial bundle sizes are recorded.
-- **Verification:** Pending.
+  - [x] Frontend production build exits successfully under the configured error budgets; remaining warnings are explained.
+  - [x] Admin feature code is loaded separately from the initial public experience where practical; direct navigation still works.
+  - [x] Existing frontend tests pass and no assertion expects the removed Angular welcome page.
+  - [x] Backend build still passes; before/after initial bundle sizes are recorded.
+- **Verification:** Production frontend and backend builds passed. The route shell test covers router-outlet. All 28 frontend tests and the production SSR smoke test passed. The initial browser dependency graph has five files and no admin page or layout code. Admin and checkout URLs returned 200 from the running dev server.
+
+| Measurement | Before | After |
+| --- | ---: | ---: |
+| Initial browser bundle | 619.94 kB | 619.95 kB |
+| Estimated initial transfer | 146.41 kB | 146.45 kB |
+| Checkout component CSS | 5.12 kB | 4.70 kB |
+| Median first catalog image request at 1440 × 900 | 901 ms | 753 ms |
+| Median first catalog image request at 390 × 844 | 413 ms | 133 ms |
+| Median LCP at 1440 × 900 | 1680 ms | 2128 ms |
+| Median LCP at 390 × 844 | 888 ms | 456 ms |
+
+Browser figures are three local Chromium dev-server navigations per viewport with HTTP cache disabled. Desktop LCP varied and did not improve in this sample. The first card changed to eager/high and the other cards stayed lazy. No NG0913 appeared in the six post-change console checks. Checkout smoke checks confirmed focus outline, responsive columns, no horizontal overflow and disabled sample-order submission. No order was submitted.
+
+Remaining warning thresholds are 500 kB initial and 4 kB component CSS. Error budgets remain 1 MB and 8 kB. Prime contributes to initial size and still shows its license warning. Remeasure at MIG-UI-06. Recheck residual checkout CSS and LCP with real images at QA-REL-02. Global font requests and bundled typography remain as measured.
+
+#### STAB-FE-03 manual review — pending
+
+- [ ] Reload /products on desktop and mobile with DevTools open. First card image loads eager/high. Other cards retain lazy loading and no NG0913 appears for the first card.
+- [ ] Add a sample product and open checkout. Check summary, field focus, validation affordances and mobile layout. Sample submission stays disabled.
+- [ ] Open /admin/dashboard directly. Confirm a signed-in dashboard or a guest redirect to login and no unexpected console errors.
+
 
 ### G03A — Replace PrimeUI while preserving the approved visual identity
 
@@ -673,6 +694,6 @@ G01 implementation completion is separate from push, review, and integration. It
 | FIX-AUTH-01 | `b69073a` | Login throttling is enforced on the login route and regression-tested. |
 | FIX-AUTH-02 | `5434a7a` | Admin session state is validated by the server-held HttpOnly cookie. |
 
-G02 merged in PR #19. **G03 is in progress (2/3)** on `fix/stabilize-frontend-build` from `0990d70`. STAB-FE-02 implemented on 2026-12-16. Await user review before STAB-FE-03. Finish G03 before starting G03A.
+G02 merged in PR #19. **G03 implementation complete (3/3), final review pending** on `fix/stabilize-frontend-build` from `0990d70`. STAB-FE-02 implemented on 2026-12-16. User accepted STAB-FE-02 with the login error corrected. STAB-FE-03 awaits manual acceptance before final G03 review. Finish G03 before starting G03A.
 
 The user's authorization in Section 1 covers necessary file changes for tasks in this completion plan without repeated file-by-file permission requests. Design selection, publication, and work outside the plan remain explicit user decisions.
